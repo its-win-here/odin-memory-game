@@ -28,6 +28,7 @@ export default function Home() {
 
   // functions
   const onCardClick = (id : number) => {
+    setGameCards(shuffle(gameCards)); 
     if (clicked.includes(id)) {
       if (score > highestScore) {
         setHighestScore(score); 
@@ -35,7 +36,6 @@ export default function Home() {
       setShowModal(true); 
       setScore(0);
       setClicked([]); 
-      setGameCards(shuffle(gameCards)); 
     } else {
       setScore(score + 1); 
       setClicked([...clicked, id]); 
