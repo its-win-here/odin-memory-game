@@ -2,7 +2,7 @@ import React from 'react';
 import Image from 'next/image'; 
 
 interface CardProps {
-    id : string | number; 
+    id : number; 
     imageurl : string; 
     name : string; 
     onCardClick : (id : string | number) => void;    
@@ -17,7 +17,7 @@ export default function Card({
     return (
         <div
             onClick={() => onCardClick(id)} 
-            className= 'bg-[#4794FC] flex flex-col items-center justify-center p-4 border rounded-xl shadow-md cursor-pointer hover:shadow-xl hover:scale-105 transition-all duration-300 '
+            className= 'bg-[#78ECFA] flex flex-col items-center justify-center p-4 border rounded-xl shadow-md cursor-pointer hover:shadow-xl hover:scale-105 transition-all duration-300 '
         >
             <div className='relative w-32 h-32 mb-4'>
                 <Image

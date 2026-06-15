@@ -1,65 +1,112 @@
-import Image from "next/image";
+"use client"
+
+import { useState, useEffect } from "react";
+import Card from "@/components/ui/card";
+import Modal from "@/components/ui/modal";
+
+interface GameCard {
+  id : number;
+  imageurl : string;
+  name : string; 
+}
 
 export default function Home() {
+  const [score, setScore] = useState(0); 
+  const [highestScore, setHighestScore] = useState(0); 
+  const [clicked, setClicked] = useState<number[]>([]); 
+  const [showModal, setShowModal] = useState(false); 
+
+  const cards = [
+    {id : 1, imageurl: "/dragon_tail_fire.png", name : "Dragon"}, 
+    {id : 2, imageurl: "/Bulbasaur.webp", name : "Bulbasaur"}, 
+    {id : 3, imageurl: "/Pikachu.webp", name : "Pikachu"},
+    {id : 4, imageurl: "/Scyther.webp", name : "Scyther"}, 
+    {id : 5, imageurl: "/Squirtle.webp", name : "Squirtle"}
+  ]
+
+  const [gameCards, setGameCards] = useState<GameCard[]>(cards); 
+
+  // functions
+  const onCardClick = (id : number) => {
+    if (clicked.includes(id)) {
+      if (score > highestScore) {
+        setHighestScore(score); 
+      }
+      setShowModal(true); 
+      setScore(0);
+      setClicked([]); 
+      setGameCards(shuffle(gameCards)); 
+    } else {
+      setScore(score + 1); 
+      setClicked([...clicked, id]); 
+    }
+  }; 
+
+  const onClose = () => setShowModal(false);
+
+  const shuffle = (array : GameCard[]) => {
+    const newArray = [...array];
+    for (let i = newArray.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [newArray[i], newArray[j]] = [newArray[j], newArray[i]]; 
+    }
+    
+    return newArray;
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="bg-blue-400 text-black min-h-screen">
+      {showModal && <Modal onClose={onClose}/>}
+
+      <div className="flex flex-row justify-between">
+        <div className="items-start">
+          <p className="text-5xl font-bold p-5">
+            Pokemon Memory Game
+          </p>
+          <p className="text-2xl font-semibold p-3 ml-2">
+            Test Your memory with this!!
+          </p>
+          <p className="text-xl p-3 ml-2">
+            Every time you click on a image that has not been clicked yet, <br />
+            your scores will increase. <br />
+            If you click an image twice, you loose the game. 
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+        <div className="items-end text-xl mr-5">
+          <p className="p-3">
+            Scores: {score}
+          </p>
+          <p className="p-3">
+            Highest Score: {highestScore}
+          </p>
         </div>
-      </main>
+      </div>
+
+      {/* Image cards */}
+      <div className=" grid grid-cols-2 md:grid-cols-4 p-4 gap-4">
+        {gameCards.map((c) => {
+          return (
+            <Card
+                    key={c.id}
+                    id={c.id}
+                    imageurl={c.imageurl}
+                    onCardClick={() => onCardClick(c.id)}
+                    name={c.name}
+            />
+          )
+        })}
+      </div>
     </div>
-  );
+  ); 
 }
+
+/*
+
+<Card 
+    id='1'
+    imageurl="/dragon_tail_fire.png"
+    name="Dragon Tail Fire"
+    onCardClick={() => ({})}
+    />
+*/
